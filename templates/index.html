@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BrainBoost AI | Train Your Brain</title>
+<link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<nav class="nav"><a class="brand" href="/">🧠 BrainBoost <span>AI</span></a>
+<div class="nav-right"><span id="navUser">{{ name or '' }}</span>
+{% if logged_in %}<button class="btn btn-outline" onclick="logout()">Log out</button>{% else %}<button class="btn btn-outline" onclick="showAuth('login')">Log in</button><button class="btn btn-primary" onclick="showAuth('register')">Get started</button>{% endif %}</div></nav>
+<header class="hero"><div class="hero-copy"><div class="eyebrow">YOUR DAILY BRAIN WORKOUT</div><h1>Make your mind<br><em>your superpower.</em></h1><p>Build sharper thinking with quick challenges in maths, logic, memory and problem-solving. Learn a little. Level up every day.</p>
+<div class="hero-actions"><button class="btn btn-primary btn-large" onclick="startFromHero()">Start training <span>→</span></button><span class="micro">Free brain training for everyone</span></div></div>
+<div class="hero-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="brain">🧠</div><div class="float-card card-a">⚡ <b>+20 XP</b><small>Challenge complete</small></div><div class="float-card card-b">🏆 <b>Level up!</b><small>Keep it going</small></div></div></header>
+<main class="container">
+<section id="authPanel" class="panel hidden"><div class="panel-head"><div><div class="eyebrow">WELCOME TO BRAINBOOST</div><h2 id="authTitle">Create your account</h2></div><button class="close" onclick="hideAuth()">×</button></div>
+<div id="registerFields"><label>Your name</label><input id="regName" placeholder="Enter your name"></div><label>Email address</label><input id="authEmail" type="email" placeholder="you@example.com"><label>Password</label><input id="authPassword" type="password" placeholder="At least 6 characters"><button class="btn btn-primary full" onclick="submitAuth()">Continue</button><p class="switch-auth" id="authSwitch">Already have an account? <a onclick="showAuth('login')">Log in</a></p><p class="notice" id="authNotice"></p></section>
+<section id="appArea" class="{% if not logged_in %}hidden{% endif %}">
+<div class="section-head"><div><div class="eyebrow">YOUR LEARNING SPACE</div><h2>Welcome back, <span id="welcomeName">{{ name or 'Brain Builder' }}</span> 👋</h2></div><div class="level-pill">⭐ Level <b id="levelValue">1</b></div></div>
+<div class="stats-grid"><div class="stat"><span>⚡</span><small>Total XP</small><strong id="xpValue">0</strong></div><div class="stat"><span>🎯</span><small>Challenges</small><strong id="totalValue">0</strong></div><div class="stat"><span>✅</span><small>Correct answers</small><strong id="correctValue">0</strong></div><div class="stat"><span>📈</span><small>Accuracy</small><strong id="accuracyValue">0%</strong></div></div>
+<div class="section-head category-heading"><div><div class="eyebrow">PICK YOUR WORKOUT</div><h2>Choose a challenge</h2></div><p>Small steps. Stronger thinking.</p></div>
+<div class="category-grid">
+<button class="category cat-purple" onclick="chooseCategory('Arithmetic')"><span class="cat-icon">➗</span><b>Arithmetic</b><small>Numbers & mental maths</small><span class="cat-arrow">↗</span></button>
+<button class="category cat-blue" onclick="chooseCategory('Reasoning')"><span class="cat-icon">🔍</span><b>Reasoning</b><small>Patterns & logical thinking</small><span class="cat-arrow">↗</span></button>
+<button class="category cat-orange" onclick="chooseCategory('Memory')"><span class="cat-icon">🧩</span><b>Memory</b><small>Remember & recall</small><span class="cat-arrow">↗</span></button>
+<button class="category cat-green" onclick="chooseCategory('Puzzles')"><span class="cat-icon">💡</span><b>Puzzles</b><small>Think outside the box</small><span class="cat-arrow">↗</span></button>
+</div>
+<div class="content-grid"><section class="panel challenge-panel"><div class="panel-head"><div><div class="eyebrow">TRAINING ZONE</div><h2 id="challengeTitle">Ready when you are</h2></div><span class="live-dot">● LIVE</span></div>
+<div id="setup"><p class="muted">Choose a category above to begin your brain workout.</p><label>Difficulty</label><select id="difficulty"><option>Easy</option><option>Medium</option><option>Hard</option></select></div>
+<div id="questionArea" class="hidden"><div class="question-meta"><span id="qCategory">Arithmetic</span><span id="qDifficulty">Easy</span></div><h3 id="questionText"></h3><div id="answerOptions" class="answer-options"></div><button id="submitAnswer" class="btn btn-primary full" onclick="submitAnswer()">Check answer</button><div id="resultBox" class="result hidden"></div><button id="nextQuestion" class="btn btn-outline full hidden" onclick="loadQuestion()">Next challenge →</button></div>
+</section><section class="panel"><div class="panel-head"><div><div class="eyebrow">YOUR ACHIEVEMENTS</div><h2>Badge collection</h2></div>🏅</div><div id="badges" class="badges"><p class="muted">Complete challenges to earn badges.</p></div><div class="divider"></div><div class="panel-head"><div><div class="eyebrow">GLOBAL RANKING</div><h2>Top brain builders</h2></div>🏆</div><div id="leaderboard" class="leaderboard"></div></section></div>
+<div class="panel history-panel"><div class="panel-head"><div><div class="eyebrow">KEEP GETTING BETTER</div><h2>Recent activity</h2></div><button class="btn btn-outline" onclick="loadHistory()">Refresh</button></div><div id="historyList" class="history-list"><p class="muted">Your recent challenges will appear here.</p></div></div>
+</section>
+<section id="publicPrompt" class="{% if logged_in %}hidden{% endif %} public-prompt"><div class="prompt-icon">🚀</div><h2>Your next level starts here.</h2><p>Create a free account to save your progress, earn XP and compete on the leaderboard.</p><button class="btn btn-primary" onclick="showAuth('register')">Join BrainBoost</button></section>
+</main><footer>© 2026 BrainBoost AI · Train your brain, one challenge at a time.</footer>
+<script>const IS_LOGGED_IN={{ 'true' if logged_in else 'false' }};</script>
+<script src="{{ url_for('static',filename='js/app.js') }}"></script></body></html>
